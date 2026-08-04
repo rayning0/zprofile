@@ -1,9 +1,8 @@
-// In ~/Library/Application\ Support/Code/User/keybindings.json
 // Place your key bindings in this file to override the defaults
 [
   {
     "key": "alt+.",
-    "command": "workbench.action.debug.start",
+    "command": "workbench.action.debug.start"
   },
   {
     "key": "alt+.",
@@ -40,5 +39,5 @@
   {
     "key": "ctrl+c",
     "command": "extension.changeCase.camel"
-  },
+  }
 ]

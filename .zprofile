@@ -1,3 +1,13 @@
+# Homebrew (Apple Silicon or Intel)
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [[ -x /usr/local/bin/brew ]]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+fi
+
+# Cursor CLI
+export PATH="/Applications/Cursor.app/Contents/Resources/app/bin:$PATH"
+
 # Find all files/directories from current directory recursively down into all folders
 # USE: ff filename (ex: "ff '*spec.rb'" or "ff *spec.rb"). If can't find file,
 # "cd .." into directory above current one, then try this again.
@@ -9,13 +19,14 @@ function ff {
 function f {
   find . -type f -name $1
 }
+
 # Configuring Our Prompt
 # ======================
   # This function is called in your prompt to output your active git branch.
   function parse_git_branch {
     git branch --no-color 2> /dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/ (\1)/'
   }
-  # This function builds your prompt. It is called below
+  # This function builds your prompt. Called from ~/.zshrc after oh-my-zsh loads.
   function prompt {
     # Define some local colors
     local         RED="\[\033[0;31m\]" # This syntax is some weird bash color thing I never
@@ -24,13 +35,23 @@ function f {
     # ♥ ☆ - Keeping some cool ASCII Characters for reference
     # Are we in Docker container?
     # if ! [ `type -p docker` ]; then DOCKER="D "; fi
-    # Here is where we actually export the PS1 Variable which stores the text for your prompt
-    export PS1="$LIGHT_RED\[\e[m\]\[\e]2;\u@\h\a[\[\e[37;44;1m\]\t\[\e[0m\]]$LIGHT_RED\$(parse_git_branch) \[\e[32m\]\W\[\e[0m\]\n\[\e[0;31m\]>> \[\e[0m\]"
-      PS2='> '
-      PS4='+ '
-    }
+
+  # Sets terminal title to user@host (not shown in the prompt line)
+  function set_terminal_title {
+    print -Pn "\e]2;${USER}@${HOST}\a"
+  }
+  precmd_functions+=set_terminal_title
+
+  # zsh prompt: [time] (git branch) dirname, then >> on the next line
+  setopt prompt_subst
+  PROMPT='%{$fg_bold[red]%}[%{$fg_bold[white]%}%{$bg_bold[blue]%}%T%{$reset_color%}]%{$fg_bold[red]%}$(parse_git_branch) %{$fg[green]%}%1~%{$reset_color%}
+%{$fg[red]%}>> %{$reset_color%}'
+  RPROMPT=''
+  PS2='> '
+  PS4='+ '
+  }
   # Finally call the function and our prompt is all pretty
-  # prompt
+  # (invoked from ~/.zshrc — after oh-my-zsh so the theme does not override this)
 # ZSH_THEME_GIT_PROMPT_PREFIX="%{$fg[red]%}("
 # ZSH_THEME_GIT_PROMPT_SUFFIX="%{$fg[red]%})%{$reset_color%}"
 # ZSH_THEME_GIT_PROMPT_DIRTY="*"
@@ -49,7 +70,7 @@ function f {
   # instead of a hardcoded path.
     # NODE_PATH
     # Node Path from Homebrew I believe
-    export NODE_PATH="/usr/local/lib/node_modules:$NODE_PATH"
+    export NODE_PATH="/opt/homebrew/lib/node_modules:${NODE_PATH:-}"
     # Those NODE & Python Paths won't break anything even if you
     # don't have NODE or Python installed. Eventually you will and
     # then you don't have to update your bash_profile
@@ -58,12 +79,12 @@ function f {
     # This variable configures git to not require a message when you merge.
     export GIT_MERGE_AUTOEDIT='no'
     # Editors
-    # Tells your shell that when a program requires various editors, use VS Code.
-    # The -w flag tells your shell to wait until VS Code exits
-    export VISUAL="code -w"
-    export SVN_EDITOR="code -w"
-    export GIT_EDITOR="code --wait"
-    export EDITOR="code -w"
+    # Tells your shell that when a program requires various editors, use Cursor.
+    # The -w flag tells your shell to wait until Cursor exits
+    export VISUAL="cursor -w"
+    export SVN_EDITOR="cursor -w"
+    export GIT_EDITOR="cursor --wait"
+    export EDITOR="cursor -w"
   # Paths
     # The USR_PATHS variable will just store all relevant /usr paths for easier usage
     # Each path is seperate via a : and we always use absolute paths.
@@ -74,15 +95,15 @@ function f {
     # We call that /usr/local. Within /usr/local, there is a bin directory for actually
     # storing the binaries (programs) that our system would want.
     # Also, Homebrew adopts this convetion so things installed via Homebrew
-    # get symlinked into /usr/local
-    USR_PATHS="/usr/local"
+    # get symlinked into /opt/homebrew (Apple Silicon) or /usr/local (Intel)
     # Hint: You can interpolate a variable into a string by using the $VARIABLE notation as below.
     # We build our final PATH by combining the variables defined above
     # along with any previous values in the PATH variable.
     # Our PATH variable is special and very important. Whenever we type a command into our shell,
     # it will try to find that command within a directory that is defined in our PATH.
     # Read http://blog.seldomatt.com/blog/2012/10/08/bash-and-the-one-true-path/ for more on that.
-    export PATH="$USR_PATHS:$PATH"
+    export PATH="$HOME/bin:${PATH}"
+
 # Helpful Functions
 # =====================
 # A function to CD into the desktop from anywhere
@@ -116,6 +137,7 @@ function extract () {
         echo "'$1' is not a valid file"
     fi
 }
+
 # Aliases
 # =====================
   # kill all processes by "name"
@@ -163,7 +185,7 @@ function gco { # checkout existing branch
   git checkout $1
 }
 function gcm { # commit with a message
-  git commit -m "$1"
+  git commit -m "$*"
 }
 
 function grau { # update fork (part 1)
@@ -198,19 +220,16 @@ function gfrf {
   alias rr="rake routes"
 #################################################
 alias be='bundle exec'
-alias c='code .'
+alias c='cursor .'
 alias r='rspec'
 alias h='cd ~; ls -lah'
-alias bp='source ~/.bash_profile'
-alias b='code ~/.bash_profile'
-alias z='code ~/.zprofile'
+alias z='cursor ~/.zprofile'
 alias zp='source ~/.zprofile'
+alias zs='cursor ~/.zshrc'
 alias t='dc exec ap tail -f log/development.log'
-alias e='cd ~/eloquent-js; ls -lah'
-alias ct='cd ~/ctci; ls -lah'
-alias g='cd ~/ctci/gtci/01-sliding-window; ls -lah'
-alias gic='cd ~/go-interpreter-compiler; ls -lah'
 alias sound='sudo launchctl stop com.apple.audio.coreaudiod && sudo launchctl start com.apple.audio.coreaudiod' # restarts sound on Mac
+
+alias ct='cd ~/ctci; ls -lah'
 
 # Docker--------------------
 # alias dcap='dc exec ap bash' # dc = docker compose
@@ -265,61 +284,62 @@ function drs { # restart container by image name
   docker restart $(docker ps -a -q --filter ancestor=$1)
 }
 
-alias czp="curl https://raw.githubusercontent.com/rayning0/zsh_profile/master/.zprofile > ~/.zprofile; source ~/.zprofile"
 function cdl { cd $1; ls -l; }
-function be { bundle exec $1; }
+function be { bundle exec "$@"; }
 # source ~/.git-prompt.sh
 # export PS1="\w\$(__git_ps1) >"  # sets bash terminal prompt
 function mkalias ()    # lets you make aliases from command line
 {
     if [[ $1 && $2 ]]
     then
-        echo "alias $1=\"$2\"" >> ~/.bashrc
+        echo "alias $1=\"$2\"" >> ~/.zshrc
         alias $1="$2"
     fi
 }
-export PATH=~/bin:$PATH
-eval "$(direnv hook bash)"
-[[ -s "$HOME/.rvm/scripts/rvm" ]] && source "$HOME/.rvm/scripts/rvm" # Load RVM into a shell session *as a function*
-# Add RVM to PATH for scripting. Make sure this is the last PATH variable change.
-export PATH="$PATH:$HOME/.rvm/bin"
-export NVM_DIR=~/.nvm
-. $(brew --prefix nvm)/nvm.sh
-# Setting PATH for Python 3.6
-# The original version is saved in .bash_profile.pysave
-PATH="/Users/rgan/.nvm/versions/node/v10.16.3/bin:/Library/Frameworks/Python.framework/Versions/3.6/bin:$PATH"
-export PATH
-alias mongod="/usr/local/mongodb/bin/mongod --config=/usr/local/mongodb/mongod.conf"
-alias mongo="/usr/local/mongodb/bin/mongo"
-
-npm config delete prefix
-npm config set prefix $NVM_DIR/versions/node/v10.16.3
-
-export GOROOT=/usr/local/go
-export GOPATH=~/go
-export PATH=$PATH:$GOPATH/bin:$GOROOT/bin
 
 alias gg="go build"
 alias gn="go run"
-alias gl="git log --reverse -10"
+alias gl="git log"
 alias gll="git log | less"
-ZSH_THEME="kphoen"
-export PATH="/usr/local/opt/python/libexec/bin:$PATH"
-alias python=/usr/local/bin/python3
 
 export ERL_AFLAGS="-kernel shell_history enabled"
 
+# nvm (Node Version Manager)
+export NVM_DIR="$HOME/.nvm"
+if [[ -s "$(brew --prefix nvm 2>/dev/null)/nvm.sh" ]]; then
+  . "$(brew --prefix nvm)/nvm.sh"
+elif [[ -s "$NVM_DIR/nvm.sh" ]]; then
+  . "$NVM_DIR/nvm.sh"
+fi
+
+# RVM (Ruby Version Manager)
+# Load RVM into a shell session *as a function*
+if [[ -s "$HOME/.rvm/scripts/rvm" ]]; then
+  source "$HOME/.rvm/scripts/rvm"
+  # Add RVM to PATH for scripting. Make sure this is the last PATH variable change.
+  export PATH="$PATH:$HOME/.rvm/bin"
+fi
+
+# Go
+if [[ -d /opt/homebrew/opt/go/libexec ]]; then
+  export GOROOT="/opt/homebrew/opt/go/libexec"
+elif [[ -d /usr/local/go ]]; then
+  export GOROOT="/usr/local/go"
+fi
+export GOPATH="$HOME/go"
+export PATH="$PATH:$GOPATH/bin:${GOROOT:+$GOROOT/bin}"
+
 # >>> conda initialize >>>
 # !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/opt/miniconda3/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__conda_setup"
-else
-    if [ -f "/opt/miniconda3/etc/profile.d/conda.sh" ]; then
-        . "/opt/miniconda3/etc/profile.d/conda.sh"
-    else
-        export PATH="/opt/miniconda3/bin:$PATH"
-    fi
+if [[ -x /opt/miniconda3/bin/conda ]]; then
+  __conda_setup="$('/opt/miniconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
+  if [ $? -eq 0 ]; then
+      eval "$__conda_setup"
+  elif [ -f "/opt/miniconda3/etc/profile.d/conda.sh" ]; then
+      . "/opt/miniconda3/etc/profile.d/conda.sh"
+  else
+      export PATH="/opt/miniconda3/bin:$PATH"
+  fi
+  unset __conda_setup
 fi
-unset __conda_setup
 # <<< conda initialize <<<

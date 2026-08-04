@@ -2,14 +2,14 @@
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
 
 # Path to your oh-my-zsh installation.
-export ZSH="/Users/rgan/.oh-my-zsh"
-eval "$(direnv hook zsh)"
+export ZSH="$HOME/.oh-my-zsh"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
 # to know which specific one was loaded, run: echo $RANDOM_THEME
 # See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
-# ZSH_THEME="robbyrussell"
+# Empty theme — custom prompt is defined in ~/.zprofile (prompt function)
+ZSH_THEME=""
 
 # Set list of themes to pick from when loading at random
 # Setting this variable when ZSH_THEME=random will cause zsh to load
@@ -69,9 +69,27 @@ eval "$(direnv hook zsh)"
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-# plugins=(git)
+# Git shortcuts live in ~/.zprofile — omit plugins=(git) so oh-my-zsh doesn't override them
+plugins=()
 
 source $ZSH/oh-my-zsh.sh
+
+# oh-my-zsh git plugin aliases can stick around from earlier sessions (gcm = checkout main).
+# Unalias so ~/.zprofile functions win; harmless when plugins=() and no alias exists.
+unalias gcm grb grs 2>/dev/null
+
+# ls colors — oh-my-zsh defaults to bold cyan folders (hard to read on white)
+# LSCOLORS pair 1 = directories; Ex = bold blue (was Gx = bold cyan)
+export LSCOLORS="Exfxcxdxbxegedabagacad"
+export LS_COLORS="di=1;34:ln=35:so=32:pi=33:ex=31:bd=34;46:cd=34;43:su=30;41:sg=30;46:tw=30;42:ow=30;43"
+
+# Apply custom prompt from ~/.zprofile (git branch, colors, >>)
+prompt
+
+# direnv — per-project environment variables
+if command -v direnv &>/dev/null; then
+  eval "$(direnv hook zsh)"
+fi
 
 # User configuration
 
