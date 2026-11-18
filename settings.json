@@ -36,7 +36,7 @@
   "editor.formatOnSaveTimeout": 1500,
   "ruby.intellisense": "rubyLocate",
   "debug.allowBreakpointsEverywhere": true,
-  "debug.inlineValues": true,
+  "debug.inlineValues": "auto",
   "debug.enableAllHovers": true,
   "editor.suggestSelection": "first",
   "vsintellicode.modify.editor.suggestSelection": "automaticallyOverrodeDefaultValue",
@@ -136,7 +136,7 @@
     ".cu": "cd $dir && nvcc $fileName -o $fileNameWithoutExt && $dir$fileNameWithoutExt"
   },
   "[elixir]": {
-    "editor.defaultFormatter": "JakeBecker.elixir-ls",
+    "editor.defaultFormatter": "elixir-lsp.elixir-ls",
     "editor.formatOnSave": true,
     "editor.formatOnType": true
   },
@@ -145,10 +145,12 @@
     "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
       "source.organizeImports": "explicit"
-    }
+    },
+    "editor.tabSize": 4,
+    "editor.detectIndentation": false,
+    "editor.defaultFormatter": "golang.go"
   },
   "go.enableCodeLens": {
-    "references": false,
     "runtest": true
   },
   "workbench.editorAssociations": {
@@ -177,8 +179,18 @@
   "terminal.integrated.inheritEnv": false,
   "editor.inlineSuggest.enabled": true,
   "[python]": {
-    "editor.formatOnType": true
+    "editor.tabSize": 4,
+    "editor.formatOnType": true,
+    "editor.insertSpaces": true,
+    "editor.detectIndentation": false
   },
-  "terminal.integrated.enableMultiLinePasteWarning": false,
-  "settingsSync.ignoredExtensions": []
+  "terminal.integrated.enableMultiLinePasteWarning": "auto",
+  "settingsSync.ignoredExtensions": [],
+  "python.defaultInterpreterPath": "/opt/homebrew/bin/python3",
+  "pylint.args": [
+    "--disable=C0200,consider-using-enumerate",
+    "--disable=W0622,redefined-builtin",
+    "--disable=C0116,missing-function-docstring"
+  ],
+  "go.toolsManagement.autoUpdate": true
 }

@@ -91,6 +91,9 @@ if command -v direnv &>/dev/null; then
   eval "$(direnv hook zsh)"
 fi
 
+setopt prompt_subst
+PROMPT='${VIRTUAL_ENV:+(${VIRTUAL_ENV:t}) }'$PROMPT
+
 # User configuration
 
 # export MANPATH="/usr/local/man:$MANPATH"

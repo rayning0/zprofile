@@ -1,3 +1,7 @@
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:/Users/rgan/.docker/bin"
+# End of Docker Desktop section.
+
 # Homebrew (Apple Silicon or Intel)
 if [[ -x /opt/homebrew/bin/brew ]]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
@@ -327,7 +331,7 @@ elif [[ -d /usr/local/go ]]; then
   export GOROOT="/usr/local/go"
 fi
 export GOPATH="$HOME/go"
-export PATH="$PATH:$GOPATH/bin:${GOROOT:+$GOROOT/bin}"
+export PATH="/opt/homebrew/bin:$GOPATH/bin:$GOROOT/bin:${PATH}"
 
 # >>> conda initialize >>>
 # !! Contents within this block are managed by 'conda init' !!
