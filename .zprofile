@@ -324,14 +324,8 @@ if [[ -s "$HOME/.rvm/scripts/rvm" ]]; then
   export PATH="$PATH:$HOME/.rvm/bin"
 fi
 
-# Go
-if [[ -d /opt/homebrew/opt/go/libexec ]]; then
-  export GOROOT="/opt/homebrew/opt/go/libexec"
-elif [[ -d /usr/local/go ]]; then
-  export GOROOT="/usr/local/go"
-fi
-export GOPATH="$HOME/go"
-export PATH="/opt/homebrew/bin:$GOPATH/bin:$GOROOT/bin:${PATH}"
+# Go tools installed with go install
+export PATH="$PATH:$HOME/go/bin"
 
 # >>> conda initialize >>>
 # !! Contents within this block are managed by 'conda init' !!
@@ -347,3 +341,7 @@ if [[ -x /opt/miniconda3/bin/conda ]]; then
   unset __conda_setup
 fi
 # <<< conda initialize <<<
+
+export VISION_PROVIDER=ollama
+export WHISPER_MODEL=analysis-worker/models/faster-whisper-base
+# export VISION_MODEL=qwen3-vl:2b-instruct
