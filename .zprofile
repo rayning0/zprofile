@@ -301,8 +301,6 @@ function mkalias ()    # lets you make aliases from command line
     fi
 }
 
-alias gg="go build"
-alias gn="go run"
 alias gl="git log"
 alias gll="git log | less"
 
@@ -345,3 +343,8 @@ fi
 export VISION_PROVIDER=ollama
 export WHISPER_MODEL=analysis-worker/models/faster-whisper-base
 # export VISION_MODEL=qwen3-vl:2b-instruct
+
+# Go aliases
+alias gg="go build"
+alias gn="go run"
+alias grn="go run ."
