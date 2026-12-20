@@ -348,3 +348,4 @@ export WHISPER_MODEL=analysis-worker/models/faster-whisper-base
 alias gg="go build"
 alias gn="go run"
 alias grn="go run ."
+alias gt="go test"
