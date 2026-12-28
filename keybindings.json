@@ -39,5 +39,10 @@
   {
     "key": "ctrl+c",
     "command": "extension.changeCase.camel"
+  },
+  {
+    "key": "ctrl+f5",
+    "command": "code-runner.run",
+    "when": "editorTextFocus && !isInEmbeddedEditor"
   }
 ]

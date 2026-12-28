@@ -70,7 +70,7 @@
         "perl": "perl",
         "perl6": "perl6",
         "ruby": "ruby",
-        "go": "go run",
+        "go": "cd $dir && go run $fileName",
         "elixir": "elixir",
         "lua": "lua",
         "groovy": "groovy",
@@ -137,8 +137,18 @@
         ".v": "v run",
         ".vsh": "v run",
         ".sass": "sass --style expanded",
-        ".cu": "cd $dir && nvcc $fileName -o $fileNameWithoutExt && $dir$fileNameWithoutExt"
+        ".cu": "cd $dir && nvcc $fileName -o $fileNameWithoutExt && $dir$fileNameWithoutExt",
+        ".go": "cd $dir && go run $fileName",
+        ".py": "python3 -u",
+        ".js": "node",
+        ".mjs": "node",
+        ".cjs": "node",
+        ".rb": "ruby"
     },
+    "code-runner.runInTerminal": true,
+    "code-runner.saveFileBeforeRun": true,
+    "code-runner.clearPreviousOutput": true,
+    "code-runner.showExecutionMessage": false,
     "[elixir]": {
         "editor.defaultFormatter": "elixir-lsp.elixir-ls",
         "editor.formatOnSave": true,
